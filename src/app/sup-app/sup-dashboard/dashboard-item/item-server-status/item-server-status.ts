@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 
 @Component({
   selector: 'item-server-status',
@@ -8,9 +8,9 @@ import { Component, OnInit } from '@angular/core';
 })
 export class ItemServerStatusComponent implements OnInit {
   currentStatus: 'online' | 'offline' | 'unknown' = 'offline';
-
+  private destroyRef = inject(DestroyRef);
   ngOnInit(): void {
-    setInterval(() => {
+    const interval = setInterval(() => {
       const randomStatusNumber = Math.random();
       if (randomStatusNumber < 0.5) {
         this.currentStatus = 'online';
@@ -20,5 +20,9 @@ export class ItemServerStatusComponent implements OnInit {
         this.currentStatus = 'unknown';
       }
     }, 5000);
+
+    this.destroyRef.onDestroy(() => {
+      clearInterval(interval)
+    })
   }
 }
